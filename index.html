@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cycle Count Shift Report — Plant 1730</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+/* ═══════════════════════════════════════════════
+   RESET & BASE
+════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --slate-900: #f7f6f2;
+  --slate-800: #eeecea;
+  --slate-700: #ffffff;
+  --slate-600: #dddbd4;
+  --slate-500: #c4c2ba;
+  --slate-400: #8a8880;
+  --slate-300: #5e5c56;
+  --slate-200: #3a3835;
+  --slate-100: #1e1d1a;
+  --amber:     #d4860e;
+  --amber-dim: #b06c08;
+  --amber-faint: rgba(212,134,14,0.10);
+  --amber-glow: rgba(212,134,14,0.20);
+  --green: #2e9460;
+  --red:   #c94040;
+  --font-ui: 'Barlow', system-ui, sans-serif;
+  --font-head: 'Barlow Condensed', system-ui, sans-serif;
+  --font-mono: 'DM Mono', 'Courier New', monospace;
+}
+
+html { font-size: 15px; }
+body {
+  background: var(--slate-800);
+  color: var(--slate-100);
+  font-family: var(--font-ui);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ═══════════════════════════════════════════════
+   TOPBAR
+════════════════════════════════════════════════ */
+.topbar {
+  background: #1a1916;
+  border-bottom: 1px solid #2e2d28;
+  padding: 0 2rem;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.topbar-logo {
+  width: 34px;
+  height: 34px;
+  background: var(--amber);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 15px;
+  color: #fff;
+  letter-spacing: 0.03em;
+  flex-shrink: 0;
+}
+.topbar-title {
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  color: #eeecea;
+}
+.topbar-sub {
+  font-size: 11px;
+  color: #8a8880;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-top: 1px;
+}
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.topbar .btn-ghost {
+  border-color: #5e5c56;
+  color: #c4c2ba;
+}
+.topbar .btn-ghost:hover {
+  border-color: #8a8880;
+  background: #3a3835;
+  color: #eeecea;
+}
+
+/* ═══════════════════════════════════════════════
+   BUTTONS
+════════════════════════════════════════════════ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 18px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 6px;
+  cursor: pointer;
+  border: none;
+  transition: all 0.15s;
+  letter-spacing: 0.02em;
+}
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--slate-500);
+  color: var(--slate-200);
+}
+.btn-ghost:hover {
+  border-color: var(--slate-400);
+  background: var(--slate-800);
+  color: var(--slate-100);
+}
+.btn-amber {
+  background: var(--amber);
+  color: var(--slate-900);
+  font-weight: 600;
+}
+.btn-amber:hover { background: #f5ac3a; }
+.btn-amber:active { transform: scale(0.98); }
+
+.btn-danger {
+  background: transparent;
+  border: 1px solid var(--slate-500);
+  color: var(--slate-400);
+  padding: 5px 8px;
+  font-size: 12px;
+}
+.btn-danger:hover { border-color: var(--red); color: var(--red); background: rgba(224,80,80,0.08); }
+
+/* ═══════════════════════════════════════════════
+   MAIN LAYOUT
+════════════════════════════════════════════════ */
+.main {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 5rem;
+  width: 100%;
+}
+
+/* ═══════════════════════════════════════════════
+   SECTION STRUCTURE
+════════════════════════════════════════════════ */
+.section {
+  background: var(--slate-700);
+  border: 1px solid var(--slate-600);
+  border-radius: 10px;
+  margin-bottom: 1.25rem;
+  overflow: hidden;
+}
+.section-head {
+  background: #d4d2cb;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--slate-600);
+}
+.section-icon {
+  width: 22px;
+  height: 22px;
+  background: var(--amber-faint);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: var(--amber);
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+.section-title {
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--slate-300);
+}
+.section-body {
+  padding: 20px;
+}
+
+/* ═══════════════════════════════════════════════
+   FORM FIELDS
+════════════════════════════════════════════════ */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--slate-400);
+}
+.field-input,
+.field-select,
+.field-textarea {
+  background: var(--slate-800);
+  border: 1px solid var(--slate-500);
+  border-radius: 6px;
+  padding: 9px 12px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  color: var(--slate-100);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.field-input:focus,
+.field-select:focus,
+.field-textarea:focus {
+  border-color: var(--amber);
+  box-shadow: 0 0 0 3px var(--amber-faint);
+}
+.field-input::placeholder,
+.field-textarea::placeholder { color: var(--slate-500); }
+.field-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238a8880'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px;
+  cursor: pointer;
+}
+.field-select option { background: #ffffff; }
+.field-textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+
+/* ═══════════════════════════════════════════════
+   MATERIALS TABLE
+════════════════════════════════════════════════ */
+.mat-table-wrap { overflow-x: auto; }
+table.mat-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+table.mat-tbl thead th {
+  text-align: left;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--slate-400);
+  padding: 6px 8px 10px;
+  border-bottom: 1px solid var(--slate-600);
+  white-space: nowrap;
+}
+table.mat-tbl tbody tr {
+  border-bottom: 1px solid var(--slate-600);
+}
+table.mat-tbl tbody tr:last-child { border-bottom: none; }
+table.mat-tbl tbody td { padding: 5px 4px; vertical-align: middle; }
+table.mat-tbl input {
+  width: 100%;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  padding: 6px 8px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  color: var(--slate-100);
+  outline: none;
+  transition: all 0.12s;
+}
+table.mat-tbl input:focus {
+  background: var(--slate-800);
+  border-color: var(--amber);
+}
+table.mat-tbl input::placeholder { color: var(--slate-500); }
+.row-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--slate-500);
+  text-align: center;
+  width: 28px;
+}
+.col-w-mat { width: 120px; }
+.col-w-bin { width: 100px; }
+.col-w-qty { width: 90px; }
+.col-w-uom { width: 70px; }
+.col-w-num { width: 30px; }
+.col-w-del { width: 38px; }
+
+.var-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-align: center;
+  display: inline-block;
+}
+.var-neg { background: rgba(201,64,64,0.12); color: #a83030; }
+.var-pos { background: rgba(46,148,96,0.12); color: #1f7a4e; }
+.var-ok  { background: rgba(140,138,128,0.15); color: var(--slate-400); }
+
+.add-row-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: 1px dashed var(--slate-500);
+  border-radius: 6px;
+  padding: 8px 16px;
+  color: var(--slate-400);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  cursor: pointer;
+  margin-top: 12px;
+  transition: all 0.15s;
+}
+.add-row-btn:hover {
+  border-color: var(--amber);
+  color: var(--amber);
+  background: var(--amber-faint);
+}
+
+/* ═══════════════════════════════════════════════
+   SUMMARY CARDS
+════════════════════════════════════════════════ */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 1.25rem;
+}
+.summary-card {
+  background: var(--slate-800);
+  border: 1px solid var(--slate-600);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.summary-val {
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 500;
+  color: var(--amber);
+  line-height: 1;
+  margin-bottom: 5px;
+}
+.summary-val.ok { color: var(--green); }
+.summary-val.warn { color: var(--red); }
+.summary-lbl {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--slate-400);
+}
+
+/* ═══════════════════════════════════════════════
+   SIGNATURE STRIP
+════════════════════════════════════════════════ */
+.sig-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 16px;
+}
+.sig-line {
+  border-top: 1px solid var(--slate-500);
+  padding-top: 6px;
+  font-size: 11px;
+  color: var(--slate-400);
+  letter-spacing: 0.04em;
+}
+
+/* ═══════════════════════════════════════════════
+   TOAST
+════════════════════════════════════════════════ */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: #fff;
+  border: 1px solid var(--amber);
+  border-radius: 8px;
+  padding: 12px 20px;
+  font-size: 13px;
+  color: var(--amber-dim);
+  display: none;
+  align-items: center;
+  gap: 8px;
+  z-index: 200;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+  animation: slideUp 0.25s ease;
+}
+.toast.show { display: flex; }
+@keyframes slideUp {
+  from { transform: translateY(12px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+/* ═══════════════════════════════════════════════
+   PRINT STYLES — the formal document
+════════════════════════════════════════════════ */
+@media print {
+  @page {
+    size: letter;
+    margin: 0.75in 0.85in;
+  }
+
+  body, html { background: white !important; color: #000 !important; }
+
+  .topbar,
+  .main .section,
+  .toast,
+  .topbar-actions,
+  .add-row-btn,
+  .btn,
+  [data-screen-only] { display: none !important; }
+
+  .print-doc { display: block !important; }
+}
+
+/* ═══════════════════════════════════════════════
+   PRINT DOCUMENT (hidden on screen)
+════════════════════════════════════════════════ */
+.print-doc {
+  display: none;
+  font-family: 'Georgia', 'Times New Roman', serif;
+  color: #111;
+  font-size: 10.5pt;
+  line-height: 1.4;
+}
+
+/* — Document Header — */
+.pd-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 2.5pt solid #000;
+  padding-bottom: 10pt;
+  margin-bottom: 14pt;
+}
+.pd-org {
+  font-family: Arial, sans-serif;
+}
+.pd-org-name {
+  font-size: 14pt;
+  font-weight: bold;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.pd-org-sub {
+  font-size: 8.5pt;
+  color: #555;
+  margin-top: 2pt;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.pd-doc-block {
+  text-align: right;
+  font-family: Arial, sans-serif;
+}
+.pd-doc-title {
+  font-size: 11pt;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.pd-doc-num {
+  font-size: 9pt;
+  color: #555;
+  margin-top: 3pt;
+  font-family: 'Courier New', monospace;
+}
+
+/* — Metadata Grid — */
+.pd-meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0;
+  border: 1pt solid #bbb;
+  border-radius: 2pt;
+  margin-bottom: 14pt;
+  overflow: hidden;
+}
+.pd-meta-cell {
+  padding: 7pt 10pt;
+  border-right: 1pt solid #bbb;
+}
+.pd-meta-cell:last-child { border-right: none; }
+.pd-meta-row { display: contents; }
+.pd-meta-row + .pd-meta-row .pd-meta-cell { border-top: 1pt solid #bbb; }
+.pd-meta-lbl {
+  font-family: Arial, sans-serif;
+  font-size: 7pt;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #777;
+  margin-bottom: 2pt;
+}
+.pd-meta-val {
+  font-size: 10pt;
+  font-weight: bold;
+  color: #111;
+}
+
+/* — Section Heading — */
+.pd-section-title {
+  font-family: Arial, sans-serif;
+  font-size: 8.5pt;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #555;
+  border-bottom: 0.75pt solid #bbb;
+  padding-bottom: 3pt;
+  margin: 14pt 0 8pt;
+}
+
+/* — Bins Grid — */
+.pd-bins-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8pt;
+  margin-bottom: 6pt;
+}
+.pd-bin-box {
+  border: 1pt solid #bbb;
+  padding: 7pt 10pt;
+  border-radius: 2pt;
+}
+.pd-bin-lbl {
+  font-family: Arial, sans-serif;
+  font-size: 7.5pt;
+  color: #777;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 3pt;
+}
+.pd-bin-val {
+  font-size: 16pt;
+  font-weight: bold;
+  font-family: Arial, sans-serif;
+}
+
+/* — Materials Table — */
+.pd-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9.5pt;
+  margin-bottom: 6pt;
+}
+.pd-table thead tr {
+  background: #f5f5f5;
+  border-top: 1pt solid #bbb;
+  border-bottom: 1pt solid #bbb;
+}
+.pd-table thead th {
+  text-align: left;
+  font-family: Arial, sans-serif;
+  font-size: 7.5pt;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #555;
+  padding: 5pt 7pt;
+}
+.pd-table tbody tr { border-bottom: 0.5pt solid #ddd; }
+.pd-table tbody tr:last-child { border-bottom: 1pt solid #bbb; }
+.pd-table tbody td {
+  padding: 5pt 7pt;
+  vertical-align: middle;
+}
+.pd-table tfoot td {
+  font-family: Arial, sans-serif;
+  font-size: 8pt;
+  font-weight: bold;
+  padding: 5pt 7pt;
+  background: #f5f5f5;
+  border-top: 1pt solid #bbb;
+}
+.pd-var-pos { color: #c00; font-weight: bold; }
+.pd-var-neg { color: #c00; font-weight: bold; }
+.pd-var-ok  { color: #555; }
+.pd-num     { text-align: right; font-family: 'Courier New', monospace; }
+
+/* — Summary Bar — */
+.pd-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  border: 1pt solid #bbb;
+  border-radius: 2pt;
+  overflow: hidden;
+  margin-bottom: 14pt;
+}
+.pd-summary-cell {
+  padding: 7pt 10pt;
+  border-right: 1pt solid #bbb;
+  text-align: center;
+}
+.pd-summary-cell:last-child { border-right: none; }
+.pd-summary-val {
+  font-size: 16pt;
+  font-weight: bold;
+  font-family: Arial, sans-serif;
+}
+.pd-summary-lbl {
+  font-family: Arial, sans-serif;
+  font-size: 7pt;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #777;
+  margin-top: 2pt;
+}
+
+/* — Notes — */
+.pd-notes-box {
+  border: 1pt solid #bbb;
+  border-radius: 2pt;
+  padding: 9pt 10pt;
+  min-height: 52pt;
+  font-size: 10pt;
+  margin-bottom: 14pt;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* — Signature Block — */
+.pd-sig-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28pt;
+  margin-top: 18pt;
+  margin-bottom: 8pt;
+}
+.pd-sig-line {
+  border-top: 1pt solid #333;
+  padding-top: 4pt;
+}
+.pd-sig-lbl {
+  font-family: Arial, sans-serif;
+  font-size: 8pt;
+  color: #555;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.pd-sig-name {
+  font-size: 10pt;
+  font-weight: bold;
+  margin-top: 2pt;
+}
+
+/* — Footer — */
+.pd-footer {
+  border-top: 1pt solid #bbb;
+  margin-top: 14pt;
+  padding-top: 6pt;
+  display: flex;
+  justify-content: space-between;
+  font-family: Arial, sans-serif;
+  font-size: 7.5pt;
+  color: #888;
+}
+.pd-stamp {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     TOP BAR
+════════════════════════════════════════ -->
+<header class="topbar">
+  <div class="topbar-brand">
+    <div class="topbar-logo">NF</div>
+    <div>
+      <div class="topbar-title">Plant 1730 · Inventory Control</div>
+      <div class="topbar-sub">Cycle Count Shift Report</div>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn btn-ghost" onclick="clearAll()">Clear Form</button>
+    <button class="btn btn-amber" onclick="generateAndPrint()">
+      ↓ Download PDF
+    </button>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════
+     FORM SCREEN
+════════════════════════════════════════ -->
+<main class="main">
+
+  <!-- SECTION 1 · REPORT IDENTITY -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-icon">01</div>
+      <span class="section-title">Report Identity</span>
+    </div>
+    <div class="section-body">
+      <div class="grid-2" style="margin-bottom:16px">
+        <div class="field">
+          <label class="field-label">Counter Name</label>
+          <input class="field-input" id="f-counter" type="text" placeholder="First &amp; last name" />
+        </div>
+        <div class="field">
+          <label class="field-label">Employee Name</label>
+          <input class="field-input" id="f-empid" type="text" placeholder="Full name" />
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="field">
+          <label class="field-label">Shift</label>
+          <select class="field-select" id="f-shift">
+            <option value="">Select shift</option>
+            <option>1st Shift (6 AM – 2 PM)</option>
+            <option>2nd Shift (2 PM – 10 PM)</option>
+            <option>3rd Shift (10 PM – 6 AM)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label">Date</label>
+          <input class="field-input" id="f-date" type="date" />
+        </div>
+        <div class="field">
+          <label class="field-label">Count Zone / Area</label>
+          <input class="field-input" id="f-zone" type="text" placeholder="e.g. Zone C, Rack 4–7" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2 · BINS COUNTED -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-icon">02</div>
+      <span class="section-title">Bins Counted</span>
+    </div>
+    <div class="section-body">
+      <div class="grid-3">
+        <div class="field">
+          <label class="field-label">Bins Assigned</label>
+          <input class="field-input" id="f-bins-assigned" type="number" min="0" placeholder="0"
+                 style="font-family:var(--font-mono)" oninput="calcSummary()" />
+        </div>
+        <div class="field">
+          <label class="field-label">Bins Completed</label>
+          <input class="field-input" id="f-bins-done" type="number" min="0" placeholder="0"
+                 style="font-family:var(--font-mono)" oninput="calcSummary()" />
+        </div>
+        <div class="field">
+          <label class="field-label">Bins Skipped / Inaccessible</label>
+          <input class="field-input" id="f-bins-skip" type="number" min="0" placeholder="0"
+                 style="font-family:var(--font-mono)" oninput="calcSummary()" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3 · MATERIALS -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-icon">03</div>
+      <span class="section-title">Materials Counted</span>
+    </div>
+    <div class="section-body">
+      <div class="mat-table-wrap">
+        <table class="mat-tbl" id="mat-table">
+          <thead>
+            <tr>
+              <th class="col-w-num">#</th>
+              <th class="col-w-mat">Material / SKU</th>
+              <th>Description</th>
+              <th class="col-w-bin">Bin / Location</th>
+              <th class="col-w-qty">SAP Qty</th>
+              <th class="col-w-qty">Counted Qty</th>
+              <th class="col-w-uom">UoM</th>
+              <th class="col-w-qty">Variance</th>
+              <th class="col-w-del"></th>
+            </tr>
+          </thead>
+          <tbody id="mat-body"></tbody>
+        </table>
+      </div>
+      <button class="add-row-btn" onclick="addRow()">+ Add material row</button>
+
+      <!-- SUMMARY CARDS -->
+      <div class="summary-grid">
+        <div class="summary-card">
+          <div class="summary-val" id="s-mats">0</div>
+          <div class="summary-lbl">Materials Counted</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-val" id="s-qty">0</div>
+          <div class="summary-lbl">Total Qty Found</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-val" id="s-var-items" style="color:var(--slate-300)">0</div>
+          <div class="summary-lbl">Variance Items</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-val" id="s-comp" style="color:var(--slate-300)">—</div>
+          <div class="summary-lbl">Completion Rate</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4 · NOTES & SIGN-OFF -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-icon">04</div>
+      <span class="section-title">Notes, Discrepancies &amp; Sign-Off</span>
+    </div>
+    <div class="section-body">
+      <div class="field" style="margin-bottom:16px">
+        <label class="field-label">Notes / Discrepancies</label>
+        <textarea class="field-textarea" id="f-notes"
+          placeholder="Document any access issues, system discrepancies, re-counts, damaged goods, or items requiring follow-up..."></textarea>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label class="field-label">Reviewer</label>
+          <input class="field-input" id="f-sig-super" type="text" placeholder="Reviewer full name" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ══════════════════════════════════════
+     PRINT DOCUMENT (invisible on screen)
+════════════════════════════════════════ -->
+<div class="print-doc" id="print-doc">
+
+  <div class="pd-header">
+    <div class="pd-org">
+      <div class="pd-org-name">Novus Foods</div>
+      <div class="pd-org-sub">Plant 1730 · Buena Park, CA · Inventory Control</div>
+    </div>
+    <div class="pd-doc-block">
+      <div class="pd-doc-title">Cycle Count Shift Report</div>
+      <div class="pd-doc-num" id="pd-docnum">Report No. —</div>
+    </div>
+  </div>
+
+  <!-- METADATA GRID -->
+  <div class="pd-meta-grid">
+    <div class="pd-meta-row">
+      <div class="pd-meta-cell">
+        <div class="pd-meta-lbl">Counter</div>
+        <div class="pd-meta-val" id="pd-counter">—</div>
+      </div>
+      <div class="pd-meta-cell">
+        <div class="pd-meta-lbl">Employee Name</div>
+        <div class="pd-meta-val" id="pd-empid">—</div>
+      </div>
+      <div class="pd-meta-cell">
+        <div class="pd-meta-lbl">Shift</div>
+        <div class="pd-meta-val" id="pd-shift">—</div>
+      </div>
+    </div>
+    <div class="pd-meta-row">
+      <div class="pd-meta-cell">
+        <div class="pd-meta-lbl">Date</div>
+        <div class="pd-meta-val" id="pd-date">—</div>
+      </div>
+      <div class="pd-meta-cell">
+        <div class="pd-meta-lbl">Count Zone / Area</div>
+        <div class="pd-meta-val" id="pd-zone">—</div>
+      </div>
+      <div class="pd-meta-cell">
+        <div class="pd-meta-lbl">Generated</div>
+        <div class="pd-meta-val" id="pd-generated">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BINS -->
+  <div class="pd-section-title">Bins Counted</div>
+  <div class="pd-bins-grid">
+    <div class="pd-bin-box">
+      <div class="pd-bin-lbl">Assigned</div>
+      <div class="pd-bin-val" id="pd-bins-assigned">—</div>
+    </div>
+    <div class="pd-bin-box">
+      <div class="pd-bin-lbl">Completed</div>
+      <div class="pd-bin-val" id="pd-bins-done">—</div>
+    </div>
+    <div class="pd-bin-box">
+      <div class="pd-bin-lbl">Skipped / Inaccessible</div>
+      <div class="pd-bin-val" id="pd-bins-skip">—</div>
+    </div>
+  </div>
+
+  <!-- MATERIALS TABLE -->
+  <div class="pd-section-title">Materials Counted</div>
+  <table class="pd-table">
+    <thead>
+      <tr>
+        <th style="width:22pt">#</th>
+        <th style="width:72pt">Material / SKU</th>
+        <th>Description</th>
+        <th style="width:64pt">Bin / Location</th>
+        <th style="width:52pt;text-align:right">SAP Qty</th>
+        <th style="width:58pt;text-align:right">Counted Qty</th>
+        <th style="width:36pt">UoM</th>
+        <th style="width:52pt;text-align:right">Variance</th>
+      </tr>
+    </thead>
+    <tbody id="pd-mat-body"></tbody>
+    <tfoot>
+      <tr>
+        <td colspan="4">TOTALS</td>
+        <td class="pd-num" id="pd-tot-sap">—</td>
+        <td class="pd-num" id="pd-tot-counted">—</td>
+        <td></td>
+        <td class="pd-num" id="pd-tot-var">—</td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <!-- SUMMARY -->
+  <div class="pd-section-title">Summary</div>
+  <div class="pd-summary-grid">
+    <div class="pd-summary-cell">
+      <div class="pd-summary-val" id="pd-s-mats">0</div>
+      <div class="pd-summary-lbl">Materials Counted</div>
+    </div>
+    <div class="pd-summary-cell">
+      <div class="pd-summary-val" id="pd-s-qty">0</div>
+      <div class="pd-summary-lbl">Total Qty Found</div>
+    </div>
+    <div class="pd-summary-cell">
+      <div class="pd-summary-val" id="pd-s-var">0</div>
+      <div class="pd-summary-lbl">Variance Items</div>
+    </div>
+    <div class="pd-summary-cell">
+      <div class="pd-summary-val" id="pd-s-comp">—</div>
+      <div class="pd-summary-lbl">Completion Rate</div>
+    </div>
+  </div>
+
+  <!-- NOTES -->
+  <div class="pd-section-title">Notes &amp; Discrepancies</div>
+  <div class="pd-notes-box" id="pd-notes"></div>
+
+  <!-- SIGNATURES -->
+  <div class="pd-section-title">Sign-Off</div>
+  <div class="pd-sig-grid">
+    <div>
+      <div class="pd-sig-line">
+        <div class="pd-sig-lbl">Reviewer</div>
+        <div class="pd-sig-name" id="pd-sig-super">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="pd-footer">
+    <span class="pd-stamp">Novus Foods · Plant 1730 · Inventory Control</span>
+    <span id="pd-footer-ref">—</span>
+    <span>CONFIDENTIAL — INTERNAL USE ONLY</span>
+  </div>
+
+</div><!-- /print-doc -->
+
+<!-- Toast -->
+<div class="toast" id="toast">✓ Opening print dialog — select "Save as PDF"</div>
+
+<script>
+/* ──────────────────────────────────────
+   ROW MANAGEMENT
+────────────────────────────────────── */
+let rowId = 0;
+
+function addRow() {
+  rowId++;
+  const id = rowId;
+  const tr = document.createElement('tr');
+  tr.id = 'row-' + id;
+  tr.innerHTML = `
+    <td class="row-num">${String(id).padStart(2,'0')}</td>
+    <td><input placeholder="Material #" class="r-mat" oninput="calcSummary()" /></td>
+    <td><input placeholder="Description" class="r-desc" /></td>
+    <td><input placeholder="Bin / Loc" class="r-bin" /></td>
+    <td><input type="number" min="0" placeholder="0" class="r-sap" style="font-family:var(--font-mono);text-align:right" oninput="calcSummary()" /></td>
+    <td><input type="number" min="0" placeholder="0" class="r-counted" style="font-family:var(--font-mono);text-align:right" oninput="calcSummary()" /></td>
+    <td><input placeholder="EA" class="r-uom" /></td>
+    <td style="text-align:center"><span class="var-badge var-ok r-var" id="var-${id}">—</span></td>
+    <td><button class="btn btn-danger" onclick="delRow(${id})">✕</button></td>
+  `;
+  document.getElementById('mat-body').appendChild(tr);
+
+  /* live variance on sap/counted change */
+  const sap = tr.querySelector('.r-sap');
+  const cnt = tr.querySelector('.r-counted');
+  const varEl = tr.querySelector('.r-var');
+  function updateVar() {
+    const s = parseFloat(sap.value), c = parseFloat(cnt.value);
+    if (isNaN(s) || isNaN(c) || (sap.value === '' && cnt.value === '')) {
+      varEl.textContent = '—'; varEl.className = 'var-badge var-ok r-var'; return;
+    }
+    const diff = c - s;
+    if (diff === 0) { varEl.textContent = '0'; varEl.className = 'var-badge var-ok r-var'; }
+    else if (diff > 0) { varEl.textContent = '+' + diff; varEl.className = 'var-badge var-pos r-var'; }
+    else { varEl.textContent = String(diff); varEl.className = 'var-badge var-neg r-var'; }
+    calcSummary();
+  }
+  sap.addEventListener('input', updateVar);
+  cnt.addEventListener('input', updateVar);
+  calcSummary();
+}
+
+function delRow(id) {
+  const el = document.getElementById('row-' + id);
+  if (el) el.remove();
+  calcSummary();
+}
+
+/* ──────────────────────────────────────
+   SUMMARY CALC
+────────────────────────────────────── */
+function calcSummary() {
+  const rows = document.querySelectorAll('#mat-body tr');
+  let matCount = 0, totalQty = 0, varItems = 0;
+  rows.forEach(tr => {
+    const mat = tr.querySelector('.r-mat')?.value?.trim();
+    const sap = parseFloat(tr.querySelector('.r-sap')?.value) || 0;
+    const cnt = parseFloat(tr.querySelector('.r-counted')?.value) || 0;
+    if (mat) matCount++;
+    totalQty += cnt;
+    const sapV = tr.querySelector('.r-sap')?.value;
+    const cntV = tr.querySelector('.r-counted')?.value;
+    if (sapV !== '' && cntV !== '' && sap !== cnt) varItems++;
+  });
+
+  const assigned = parseInt(document.getElementById('f-bins-assigned')?.value) || 0;
+  const done = parseInt(document.getElementById('f-bins-done')?.value) || 0;
+  const compPct = assigned > 0 ? Math.round((done / assigned) * 100) : null;
+
+  const sEl = document.getElementById('s-mats');
+  const qEl = document.getElementById('s-qty');
+  const vEl = document.getElementById('s-var-items');
+  const cEl = document.getElementById('s-comp');
+
+  sEl.textContent = matCount;
+  qEl.textContent = totalQty.toLocaleString();
+
+  vEl.textContent = varItems;
+  if (varItems > 0) { vEl.style.color = 'var(--red)'; }
+  else if (matCount > 0) { vEl.style.color = 'var(--green)'; }
+  else { vEl.style.color = 'var(--slate-300)'; }
+
+  if (compPct !== null) {
+    cEl.textContent = compPct + '%';
+    cEl.style.color = compPct === 100 ? 'var(--green)' : compPct >= 80 ? 'var(--amber)' : 'var(--red)';
+  } else {
+    cEl.textContent = '—';
+    cEl.style.color = 'var(--slate-300)';
+  }
+}
+
+/* ──────────────────────────────────────
+   PRINT / DOWNLOAD
+────────────────────────────────────── */
+function generateAndPrint() {
+  const g = id => document.getElementById(id)?.value?.trim() || '—';
+
+  /* format date nicely */
+  let dateStr = g('f-date');
+  if (dateStr && dateStr !== '—') {
+    const d = new Date(dateStr + 'T00:00:00');
+    dateStr = d.toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
+  }
+
+  /* generate report number */
+  const now = new Date();
+  const pad = n => String(n).padStart(2,'0');
+  const reportNum = `CC-${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
+  const generatedStr = now.toLocaleString('en-US', { dateStyle:'medium', timeStyle:'short' });
+
+  /* populate metadata */
+  document.getElementById('pd-docnum').textContent = 'Report No. ' + reportNum;
+  document.getElementById('pd-counter').textContent = g('f-counter');
+  document.getElementById('pd-empid').textContent = g('f-empid');
+  document.getElementById('pd-shift').textContent = g('f-shift');
+  document.getElementById('pd-date').textContent = dateStr;
+  document.getElementById('pd-zone').textContent = g('f-zone');
+  document.getElementById('pd-generated').textContent = generatedStr;
+  document.getElementById('pd-bins-assigned').textContent = g('f-bins-assigned') || '—';
+  document.getElementById('pd-bins-done').textContent = g('f-bins-done') || '—';
+  document.getElementById('pd-bins-skip').textContent = g('f-bins-skip') || '—';
+
+  /* populate materials table */
+  const pdBody = document.getElementById('pd-mat-body');
+  pdBody.innerHTML = '';
+  const rows = document.querySelectorAll('#mat-body tr');
+  let totSap = 0, totCounted = 0, totVar = 0, matCount = 0, varItems = 0, totalQty = 0;
+  let rn = 0;
+  rows.forEach(tr => {
+    rn++;
+    const mat = tr.querySelector('.r-mat')?.value?.trim() || '';
+    const desc = tr.querySelector('.r-desc')?.value?.trim() || '';
+    const bin = tr.querySelector('.r-bin')?.value?.trim() || '';
+    const sapV = tr.querySelector('.r-sap')?.value;
+    const cntV = tr.querySelector('.r-counted')?.value;
+    const uom = tr.querySelector('.r-uom')?.value?.trim() || '';
+    const sap = sapV !== '' ? parseFloat(sapV) : null;
+    const cnt = cntV !== '' ? parseFloat(cntV) : null;
+    const diff = (sap !== null && cnt !== null) ? cnt - sap : null;
+
+    if (mat) matCount++;
+    if (cnt !== null) { totalQty += cnt; totCounted += cnt; }
+    if (sap !== null) totSap += sap;
+    if (diff !== null) { totVar += diff; if (diff !== 0) varItems++; }
+
+    const varClass = diff === null ? '' : diff > 0 ? 'pd-var-pos' : diff < 0 ? 'pd-var-neg' : 'pd-var-ok';
+    const varDisplay = diff === null ? '—' : (diff > 0 ? '+' : '') + diff;
+    const sapDisplay = sap !== null ? sap.toLocaleString() : '—';
+    const cntDisplay = cnt !== null ? cnt.toLocaleString() : '—';
+
+    pdBody.innerHTML += `
+      <tr>
+        <td>${rn}</td>
+        <td><strong>${mat || '—'}</strong></td>
+        <td>${desc || '—'}</td>
+        <td>${bin || '—'}</td>
+        <td class="pd-num">${sapDisplay}</td>
+        <td class="pd-num">${cntDisplay}</td>
+        <td>${uom || '—'}</td>
+        <td class="pd-num ${varClass}">${varDisplay}</td>
+      </tr>
+    `;
+  });
+
+  /* totals */
+  document.getElementById('pd-tot-sap').textContent = totSap.toLocaleString();
+  document.getElementById('pd-tot-counted').textContent = totCounted.toLocaleString();
+  const totVarDisplay = (totVar > 0 ? '+' : '') + totVar.toLocaleString();
+  document.getElementById('pd-tot-var').textContent = totVarDisplay;
+
+  /* summary */
+  const assigned = parseInt(document.getElementById('f-bins-assigned')?.value) || 0;
+  const done = parseInt(document.getElementById('f-bins-done')?.value) || 0;
+  const compPct = assigned > 0 ? Math.round((done / assigned) * 100) + '%' : '—';
+  document.getElementById('pd-s-mats').textContent = matCount;
+  document.getElementById('pd-s-qty').textContent = totalQty.toLocaleString();
+  document.getElementById('pd-s-var').textContent = varItems;
+  document.getElementById('pd-s-comp').textContent = compPct;
+
+  /* notes & signatures */
+  document.getElementById('pd-notes').textContent =
+    document.getElementById('f-notes')?.value?.trim() || 'No notes recorded.';
+  document.getElementById('pd-sig-super').textContent = g('f-sig-super');
+  document.getElementById('pd-footer-ref').textContent = reportNum;
+
+  /* show toast then print */
+  const toast = document.getElementById('toast');
+  toast.classList.add('show');
+  setTimeout(() => {
+    toast.classList.remove('show');
+    window.print();
+  }, 900);
+}
+
+/* ──────────────────────────────────────
+   CLEAR
+────────────────────────────────────── */
+function clearAll() {
+  if (!confirm('Clear all form data?')) return;
+  ['f-counter','f-empid','f-shift','f-date','f-zone',
+   'f-bins-assigned','f-bins-done','f-bins-skip',
+   'f-notes','f-sig-super'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.getElementById('mat-body').innerHTML = '';
+  rowId = 0;
+  calcSummary();
+}
+
+/* ──────────────────────────────────────
+   INIT
+────────────────────────────────────── */
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
+  addRow(); addRow(); addRow();
+});
+</script>
+</body>
+</html>
